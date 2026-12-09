@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriCalc 3D — Prototipo Funcional</title>
+
+  <!-- Estilos modularizados -->
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Configuración de MathJax -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      }
+    };
+  </script>
+
+  <!-- CDNs exclusivos requeridos: Three.js (r128), Math.js y MathJax -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Módulos JS de la aplicación (orden de dependencias) -->
+  <script defer src="js/state.js"></script>
+  <script defer src="js/math.js"></script>
+  <script defer src="js/scene3d.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Menú Lateral SPA -->
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>AgriCalc 3D</h1>
+        <span>Prototipo Funcional</span>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegación principal">
+        <button class="nav-btn active" data-target="dashboard-1">1. Simulador</button>
+        <button class="nav-btn" data-target="dashboard-2">2. Fundamento Matemático</button>
+        <button class="nav-btn" data-target="dashboard-3">3. Próximamente</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        Three.js r128 · Math.js · MathJax
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+      <!-- DASHBOARD 1: Simulador -->
+      <section id="dashboard-1" class="dashboard-view active">
+        <header class="page-header">
+          <h2>Simulador de Plaga y Rentabilidad 3D</h2>
+          <p>Calcula la integral doble de densidad de plaga y visualiza el mapa de calor junto al vector gradiente.</p>
+        </header>
+
+        <div class="sim-grid">
+          <!-- Formulario de Entrada -->
+          <div class="card">
+            <h3 class="card-title">Parámetros del Cultivo</h3>
+            <form id="sim-form">
+              <div class="form-group">
+                <label for="input-hectareas">Área en Hectáreas (ha)</label>
+                <input id="input-hectareas" type="number" value="1" min="0.01" step="0.1" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-costo">Costo de siembra ($ / planta)</label>
+                <input id="input-costo" type="number" value="0.50" min="0" step="0.01" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-precio">Precio de venta ($ / planta)</label>
+                <input id="input-precio" type="number" value="1.20" min="0" step="0.01" required />
+              </div>
+
+              <button id="btn-calcular" type="submit" class="btn-primary">Calcular Simulación</button>
+              <button id="btn-ejemplo" type="button" class="btn-secondary">Cargar Datos de Ejemplo</button>
+              <div id="example-status" class="example-badge" aria-live="polite"></div>
+            </form>
+
+            <div class="form-meta">
+              <div><strong>Área:</strong> <span id="meta-m2">10,000</span> m²</div>
+              <div><strong>Lado del terreno (L):</strong> <span id="meta-lado">100.00</span> m</div>
+              <div><strong>Densidad de siembra:</strong> 4 plantas / m²</div>
+            </div>
+          </div>
+
+          <!-- Gráfico 3D -->
+          <div class="card canvas-card">
+            <div class="canvas-header">
+              <h3 class="card-title">Mapa de Calor 3D y Gradiente</h3>
+              <div class="legend">
+                <span id="legend-min">Baja (0.00)</span>
+                <div class="legend-bar" aria-hidden="true"></div>
+                <span id="legend-max">Alta (10.00)</span>
+              </div>
+            </div>
+
+            <div id="canvas-container"></div>
+
+            <div class="canvas-caption">
+              <span>Esquina superior izquierda: Origen (0, 0)</span>
+              <span>Flecha roja: Gradiente \(\nabla D(x,y) = \langle -0.0001, -0.0001 \rangle\)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Tarjetas de Resultados -->
+        <div class="results-grid">
+          <div class="result-card neutral">
+            <div class="result-label">Plantas Totales</div>
+            <div id="res-plantas-totales" class="result-value">0</div>
+          </div>
+
+          <div class="result-card danger">
+            <div class="result-label">Plantas Infectadas</div>
+            <div id="res-plantas-infectadas" class="result-value">0</div>
+          </div>
+
+          <div class="result-card">
+            <div class="result-label">Supervivientes</div>
+            <div id="res-supervivientes" class="result-value">0</div>
+          </div>
+
+          <div class="result-card danger">
+            <div class="result-label">Pérdidas $</div>
+            <div id="res-perdidas" class="result-value">$0.00</div>
+          </div>
+
+          <div class="result-card">
+            <div class="result-label">Ganancias $</div>
+            <div id="res-ganancias" class="result-value">$0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD 2: Fundamento Matemático -->
+      <section id="dashboard-2" class="dashboard-view">
+        <header class="page-header">
+          <h2>Fundamento Matemático</h2>
+          <p>Modelo de cálculo multivariable aplicado a la propagación de plagas en el terreno agrícola.</p>
+        </header>
+
+        <div class="theory-stack">
+          <div class="card">
+            <h3 class="card-title">1. Función de Densidad de Plaga</h3>
+            <p class="theory-text">
+              La concentración de plantas infectadas por metro cuadrado en cada punto \((x, y)\) del terreno se modela mediante una función lineal decreciente (acotada en cero para valores no negativos):
+            </p>
+            <div class="formula-box">
+              \[D(x,y) = 10 - 0.0001x - 0.0001y\]
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">2. Integral Doble (Total de Plantas Infectadas)</h3>
+            <p class="theory-text">
+              Para estimar el número total de plantas infectadas sobre la región cuadrada \(R = [0, L] \times [0, L]\), se integra la densidad mediante una suma de Riemann bidimensional:
+            </p>
+            <div class="formula-box">
+              \[\iint_R D(x,y)\,dx\,dy\]
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">3. Vector Gradiente y Propagación</h3>
+            <p class="theory-text">
+              El gradiente de la función de densidad se obtiene calculando sus derivadas parciales respecto a \(x\) y \(y\):
+            </p>
+            <div class="formula-box">
+              \[\nabla D(x,y) = \langle -0.0001, -0.0001 \rangle\]
+            </div>
+            <p class="theory-text">
+              Este vector indica la dirección de propagación de la plaga: al tener ambas componentes negativas, apunta hacia la esquina superior izquierda \((0, 0)\), donde se ubica el foco de mayor densidad de infección.
+            </p>
+          </div>
+
+          <div class="card analysis-card">
+            <h3 class="card-title">4. Análisis Matemático de los Datos Actuales</h3>
+            <div id="math-analysis-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD 3: Próximamente -->
+      <section id="dashboard-3" class="dashboard-view">
+        <header class="page-header">
+          <h2>Próximamente</h2>
+          <p>Espacio reservado para nuevas herramientas de análisis agronómico.</p>
+        </header>
+
+        <div class="coming-soon-box">
+          <p>Módulos futuros en desarrollo</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

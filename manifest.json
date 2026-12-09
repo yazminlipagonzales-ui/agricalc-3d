@@ -1,0 +1,18 @@
+{
+  "name": "AgriCalc 3D",
+  "short_name": "AgriCalc",
+  "description": "Simulador de Plaga y Rentabilidad 3D",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1712",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
